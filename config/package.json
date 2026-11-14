@@ -9,28 +9,31 @@
 		"out": "dist/docs"
 	},
 	"scripts": {
-		"docs": "docs dev --port 3010 --open",
-		"docs:doxygen": "node scripts/run-native-tool.mjs doxygen config/Doxyfile",
-		"build": "node scripts/run-native-tool.mjs make && docs build --out dist/docs",
-		"hygiene": "node scripts/hygiene.mjs",
-		"changeset": "changeset",
-		"format:c": "node scripts/run-native-tool.mjs make format-c",
-		"format:c:check": "node scripts/run-native-tool.mjs make format-c-check",
-		"test": "node --test scripts/run-native-tool.test.mjs && make test-media-output && make test-archive-roundtrip && make test-codec-primitives && make test-vector-transform && make test-media-jpeg-io",
-		"format": "prettier --write README.md 'docs/**/*.{md,mdx}' '!docs/assessment/assignment/brief.md'",
-		"prepare": "husky"
+		"changeset": "node config/node_modules/@changesets/cli/bin.js",
+		"changeset:status": "node config/node_modules/@changesets/cli/bin.js status",
+		"version-packages": "node config/node_modules/@changesets/cli/bin.js version",
+		"docs": "mkdir -p dist/cache/astro-types && docs dev --port 3010",
+		"docs:doxygen": "doxygen config/Doxyfile",
+		"build": "make && mkdir -p dist/cache/astro-types && docs build --out dist/docs",
+		"quality": "node \"$(git rev-parse --show-toplevel)/scripts/quality-runner.mjs\" quality",
+		"quality:all": "node \"$(git rev-parse --show-toplevel)/scripts/quality-runner.mjs\" quality --all",
+		"format:c": "make format-c",
+		"format:c:check": "make format-c-check",
+		"prepare": "husky",
+		"verify": "pnpm run quality:all && pnpm run build && pnpm run test",
+		"test": "node --test scripts/run-native-tool.test.mjs && make test-media-output && make test-archive-roundtrip && make test-codec-primitives && make test-vector-transform && make test-media-jpeg-io"
 	},
 	"devDependencies": {
 		"@changesets/cli": "^3.0.3",
-		"@eslint/js": "^10.0.1",
-		"@terra-symposium/docs": "latest",
-		"@terra-symposium/hygiene": "latest",
-		"@terra-symposium/styling": "latest",
+		"@terra-symposium/docs": "^0.4.3",
+		"@terra-symposium/standards-quality": "2.3.7",
 		"astro": "^7.4.4",
-		"eslint": "^10.13.0",
-		"globals": "^16.5.0",
 		"husky": "^9.1.7",
-		"knip": "^6.44.1",
 		"prettier": "^3.9.10"
+	},
+	"pnpm": {
+		"overrides": {
+			"postcss-selector-parser": "6.1.5"
+		}
 	}
 }

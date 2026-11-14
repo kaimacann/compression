@@ -1,7 +1,7 @@
 CC ?= cc
 CPPFLAGS ?=
 CFLAGS ?= -std=c11 -Wall -Wextra -pedantic
-PROGRAM := compression-demo
+PROGRAM := dist/bin/compression-demo
 LDLIBS ?= -lm
 ANALYZER ?= clang
 ANALYZER_OUTPUT_DIR := dist/analyzer
@@ -25,12 +25,13 @@ HEADERS := \
 	src/c/encryption/encryption.h \
 	src/c/login/login.h
 
-.PHONY: all run clean analyze-c format-c format-c-check check-doc-params test-media-output \
+.PHONY: all run clean format-c format-c-check check-doc-params test-media-output \
 	test-archive-roundtrip test-codec-primitives test-vector-transform test-media-jpeg-io
 
 all: $(PROGRAM)
 
 $(PROGRAM): $(SOURCES) $(HEADERS)
+	mkdir -p dist/bin
 	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ $(SOURCES) $(LDLIBS)
 
 run: $(PROGRAM)
@@ -84,4 +85,4 @@ test-media-jpeg-io:
 
 clean:
 	rm -f $(PROGRAM)
-	rm -rf $(ANALYZER_OUTPUT_DIR)
+	rm -rf dist/cache/clang-analyzer
