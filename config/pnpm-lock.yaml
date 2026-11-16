@@ -21,8 +21,8 @@ importers:
         specifier: ^0.4.16
         version: 0.4.16(@astrojs/markdown-satteri@0.4.6)(@types/node@24.19.2)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(esbuild@0.28.2)(jiti@1.21.7)(xstate@5.33.3)
       '@terra-symposium/quality':
-        specifier: ^2.4.0
-        version: 2.4.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^2.4.3
+        version: 2.4.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       astro:
         specifier: ^7.4.4
         version: 7.4.13(@astrojs/markdown-remark@7.3.5)(@types/node@26.6.11)(esbuild@0.28.2)(jiti@1.21.7)(yaml@2.9.1)
@@ -2167,37 +2167,8 @@ packages:
     engines: {node: '>=24.12.0'}
     hasBin: true
 
-  '@terra-symposium/standards-imports@0.2.2':
-    resolution: {integrity: sha512-3pmrWyIjmVkWvaBPS5EnnBJQaI1i0xySBwi48DtJfsu6LonAYNHx0c/K8lJqZ4nP1NpyHKyrEp2xsJ3F2+hV8A==}
-    engines: {node: '>=18.18'}
-    hasBin: true
-
-  '@terra-symposium/standards-language-checks@0.2.1':
-    resolution: {integrity: sha512-EJ0w1NDR1+483Stl6owOcFYfgyrmUEBVVtFC1R5bupID4J9S+3QB7wwnmwtS/WRycj5rHE9lDmiUgvjQCl7rvA==}
-    engines: {node: '>=18.18'}
-    hasBin: true
-
-  '@terra-symposium/standards-naming@0.2.1':
-    resolution: {integrity: sha512-UVcA1Y1G7GXu4tJHAcoayYFeBPxAZzK5UWccXs2glNKy3l5tm9qNgiYn7EBAi+3cR9FJNbzPWLSy0PEe9lbz2g==}
-    engines: {node: '>=18.18'}
-    hasBin: true
-
-  '@terra-symposium/standards-patterns@0.2.3':
-    resolution: {integrity: sha512-3vOlL6+CEGSLppsUHvAy/gFWRICKh+r/PJuhxRGEv1u/qz+98WHLK0q7pWxizRjuPUH5CBBqp5bYBUDxXvhHHQ==}
-    engines: {node: '>=18.18'}
-    hasBin: true
-
-  '@terra-symposium/standards-quality-core@0.2.1':
-    resolution: {integrity: sha512-cRzP0xN/dB88uMXpCnH0RGnuTenVFw5vAAS8bXS8mpMU3QDDP+Zp58k1F7bS6Qgozt6+m+OT0bPqX1UbyGCHtQ==}
-    engines: {node: '>=18.18'}
-
-  '@terra-symposium/standards-quality-reports@0.2.1':
-    resolution: {integrity: sha512-JUkCf76wdtZ3VHgBczr/mtnltcS+rwIUQITInp4tja6vQFYpHwcSzvOLT5lnY34XTFOjMlxLFUhLvBrhkNT9rA==}
-    engines: {node: '>=18.18'}
-    hasBin: true
-
-  '@terra-symposium/standards-quality@2.3.7':
-    resolution: {integrity: sha512-qRbR7C3Yt6/DTKMhuf8gzxGxfoBASU83IsMoycgpc2YvsWSdp3vmkGmbPrqvoMzOoi2eZ+BOmOLodWjNmjjn/g==}
+  '@terra-symposium/quality@2.4.3':
+    resolution: {integrity: sha512-/gdEMyrzUCHpMeEOrp9uow8ms65sj9U7HDWuJ9VcsAi3J+k0VA9ZMdvdAOtvXH8iLGSkfEgRSQ91Mdlqb7ub0g==}
     engines: {node: '>=18.18'}
     hasBin: true
     peerDependencies:
@@ -7070,7 +7041,7 @@ snapshots:
       - vite
       - xstate
 
-  '@terra-symposium/standards-documentation@0.2.2':
+  '@terra-symposium/quality@2.4.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@terra-symposium/standards-quality-core': 0.2.1
       typescript: 5.9.3
