@@ -12,7 +12,7 @@
 		"docs": "docs dev --port 3010",
 		"docs:doxygen": "node scripts/run-native-tool.mjs doxygen config/Doxyfile",
 		"build": "node scripts/run-native-tool.mjs make && docs build --out dist/docs",
-		"quality": "node scripts/hygiene.mjs",
+		"hygiene": "node scripts/hygiene.mjs",
 		"changeset": "changeset",
 		"format:c": "node scripts/run-native-tool.mjs make format-c",
 		"format:c:check": "node scripts/run-native-tool.mjs make format-c-check",
@@ -25,12 +25,12 @@
 		"@eslint/js": "^10.0.1",
 		"@terra-symposium/docs": "latest",
 		"@terra-symposium/hygiene": "latest",
+		"@terra-symposium/styling": "latest",
 		"astro": "^7.4.4",
 		"eslint": "^10.13.0",
 		"globals": "^16.5.0",
 		"husky": "^9.1.7",
 		"knip": "^6.44.1",
-		"prettier": "^3.9.10",
-		"@terra-symposium/styling": "latest"
+		"prettier": "^3.9.10"
 	}
 }
