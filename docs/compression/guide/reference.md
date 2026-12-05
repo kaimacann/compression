@@ -33,7 +33,8 @@ The program exits with status `0` after success and `1` after an operation or sy
   <tbody>
     <tr><td><code>make</code></td><td>Build with the configured C11 compiler and warning flags.</td></tr>
     <tr><td><code>make run</code></td><td>Build if needed, then start the interactive menu.</td></tr>
-    <tr><td><code>make clean</code></td><td>Remove the executable and root-level analyzer output.</td></tr>
+    <tr><td><code>make analyze-c</code></td><td>Run Clang static analysis and write <code>.plist</code> reports under <code>dist/analyzer/</code>.</td></tr>
+    <tr><td><code>make clean</code></td><td>Remove the executable and analyzer reports under <code>dist/analyzer/</code>.</td></tr>
     <tr><td><code>make check-doc-params</code></td><td>List documented C functions that lack <code>@param</code> tags.</td></tr>
   </tbody>
 </table>
