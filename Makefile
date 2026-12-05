@@ -25,7 +25,7 @@ HEADERS := \
 	src/c/encryption/encryption.h \
 	src/c/login/login.h
 
-.PHONY: all run clean format-c format-c-check check-doc-params test-media-output \
+.PHONY: all run clean analyze-c format-c format-c-check check-doc-params test-media-output \
 	test-archive-roundtrip test-codec-primitives test-vector-transform test-media-jpeg-io
 
 all: $(PROGRAM)
@@ -85,4 +85,4 @@ test-media-jpeg-io:
 
 clean:
 	rm -f $(PROGRAM)
-	rm -rf dist/cache/clang-analyzer
+	rm -rf $(ANALYZER_OUTPUT_DIR) dist/cache/clang-analyzer

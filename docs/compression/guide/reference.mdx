@@ -25,14 +25,15 @@ The program exits with status `0` after success and `1` after an operation or sy
 
 ## Build targets
 
-| Make target             | Behaviour                                                                       |
-| ----------------------- | ------------------------------------------------------------------------------- |
-| `make`                  | Build with the configured C11 compiler and warning flags.                       |
-| `make run`              | Build if needed, then start the interactive menu.                               |
-| `make clean`            | Remove the executable and analyzer output under \`dist/cache/clang-analyzer/\`. |
-| `make check-doc-params` | List documented C functions that lack `@param` tags.                            |
+| Make target             | Behaviour                                                                                |
+| ----------------------- | ---------------------------------------------------------------------------------------- |
+| `make`                  | Build with the configured C11 compiler and warning flags.                                |
+| `make run`              | Build if needed, then start the interactive menu.                                        |
+| `make analyze-c`        | Run Clang static analysis and write `.plist` reports under `dist/analyzer/`.               |
+| `make clean`            | Remove the executable and reports under `dist/analyzer/` and `dist/cache/clang-analyzer/`. |
+| `make check-doc-params` | List documented C functions that lack `@param` tags.                                     |
 
-The default build uses only the permitted standard C headers `stdio.h`, `stdlib.h`, `string.h`, and `math.h`. It has no third-party C dependencies. The implementation uses the C11 `fopen` exclusive-create mode for output safety.
+The default build uses standard C and POSIX headers available on the supported Unix-like toolchains. It has no third-party C dependencies. The implementation uses exclusive file creation and rejects non-regular output targets for output safety.
 
 ## Public C interface
 

@@ -1,7 +1,7 @@
 {
 	"name": "compression-project-docs",
 	"type": "module",
-	"version": "0.0.1",
+	"version": "0.15.48",
 	"packageManager": "pnpm@10.30.3",
 	"docs": {
 		"title": "Compression",
@@ -13,38 +13,36 @@
 		"out": "dist/docs"
 	},
 	"scripts": {
+		"docs": "mkdir -p dist/cache/astro-types && pnpm exec docs dev --port 3010 --open",
+		"docs:doxygen": "node scripts/run-native-tool.mjs doxygen config/Doxyfile",
+		"build": "node scripts/run-native-tool.mjs make && mkdir -p dist/cache/astro-types && pnpm exec docs build --out dist/docs",
+		"hygiene": "node scripts/hygiene.mjs",
+		"quality": "node \"$(git rev-parse --show-toplevel)/scripts/quality-runner.mjs\" quality",
+		"quality:all": "node \"$(git rev-parse --show-toplevel)/scripts/quality-runner.mjs\" quality --all",
 		"changeset": "node config/node_modules/@changesets/cli/bin.js",
 		"changeset:status": "node config/node_modules/@changesets/cli/bin.js status",
 		"version-packages": "node config/node_modules/@changesets/cli/bin.js version",
-		"docs": "mkdir -p dist/cache/astro-types && pnpm exec docs dev --port 3010",
-		"docs:doxygen": "doxygen config/Doxyfile",
-		"build": "make && mkdir -p dist/cache/astro-types && pnpm exec docs build --out dist/docs",
-		"quality": "node \"$(git rev-parse --show-toplevel)/scripts/quality-runner.mjs\" quality",
-		"quality:all": "node \"$(git rev-parse --show-toplevel)/scripts/quality-runner.mjs\" quality --all",
-		"format:c": "make format-c",
-		"format:c:check": "make format-c-check",
-		"prepare": "husky",
+		"format:c": "node scripts/run-native-tool.mjs make format-c",
+		"format:c:check": "node scripts/run-native-tool.mjs make format-c-check",
 		"verify": "pnpm run quality:all && pnpm run build && pnpm run test",
 		"test": "node --test scripts/run-native-tool.test.mjs && make test-media-output && make test-archive-roundtrip && make test-codec-primitives && make test-vector-transform && make test-media-jpeg-io",
+		"format": "prettier --write README.md 'docs/**/*.{md,mdx}' '!docs/assessment/assignment/brief.mdx'",
 		"skills:prepare": "terra-skills prepare",
-		"skills:check": "terra-skills check"
+		"skills:check": "terra-skills check",
+		"prepare": "husky"
 	},
 	"devDependencies": {
 		"@changesets/cli": "^3.0.3",
-		"@eslint/js": "^9.39.5",
+		"@eslint/js": "^10.0.1",
 		"@terra-symposium/docs": "latest",
 		"@terra-symposium/hygiene": "latest",
 		"@terra-symposium/skills": "latest",
-		"eslint": "^9.39.5",
+		"@terra-symposium/styling": "latest",
+		"astro": "^7.4.4",
+		"eslint": "^10.13.0",
 		"globals": "^16.5.0",
 		"husky": "^9.1.7",
 		"knip": "^6.47.0",
 		"prettier": "^3.9.10"
-	},
-	"pnpm": {
-		"overrides": {
-			"postcss-selector-parser": "6.1.5",
-			"astro": "7.4.7"
-		}
 	}
 }

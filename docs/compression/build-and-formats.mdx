@@ -22,9 +22,10 @@ The Makefile builds one executable from `src/c/main`, `src/c/compression`, `src/
 
 | Command                 | Purpose                                                                                     |
 | ----------------------- | ------------------------------------------------------------------------------------------- |
-| `make`                  | Build `compression-demo`; this is the default target.                                       |
+| `make`                  | Build `dist/bin/compression-demo`; this is the default target.                              |
 | `make run`              | Build if needed, then run the interactive menu.                                             |
-| `make clean`            | Remove the executable and Clang analyzer `.plist` files under `dist/cache/clang-analyzer/`. |
+| `make analyze-c`        | Run Clang static analysis and write `.plist` reports under `dist/analyzer/`.                |
+| `make clean`            | Remove the executable and reports under `dist/analyzer/` and `dist/cache/clang-analyzer/`.  |
 | `make check-doc-params` | List documented C functions that lack `@param` tags; exit unsuccessfully if any are found.  |
 | `make format-c`         | Format the executable's listed C sources and headers in place; requires `clang-format`.     |
 | `make format-c-check`   | Check that same formatting without changing files.                                          |

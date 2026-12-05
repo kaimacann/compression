@@ -9,7 +9,7 @@ The repository provides a C11 command-line tool for lossless byte archiving, res
 
 :::warning[Data and security boundary]
 
-The executable does not encrypt files. `TCMP` is a learning-project format, not a security, backup, or general interchange format. Vector mode discards image information for Terra-style sketches and is not a general-purpose image compressor. Keep source files and use copies for experiments.
+The program encrypts ordinary-file `TCMP` archives with a fixed-key XOR stream; this coursework implementation is not production security. Media outputs do not use that encryption flow. `TCMP` is a learning-project format, not a backup or general interchange format. Vector mode discards image information for Terra-style sketches and is not a general-purpose image compressor. Keep source files and use copies for experiments.
 
 :::
 
@@ -38,13 +38,14 @@ pnpm --version
 
 ## Build and install
 
-Run Make commands from the repository root. The default target compiles the C sources with C11 and warning flags; the executable is written to the repository root.
+Run Make commands from the repository root. The default target compiles the C sources with C11 and warning flags; the executable is written to `dist/bin/compression-demo`.
 
-| Command      | Effect                                                                          |
-| ------------ | ------------------------------------------------------------------------------- |
-| `make`       | Build `compression-demo`.                                                       |
-| `make run`   | Build if needed and open the interactive menu.                                  |
-| `make clean` | Remove the executable and analyzer output under \`dist/cache/clang-analyzer/\`. |
+| Command          | Effect                                                                                           |
+| ---------------- | ------------------------------------------------------------------------------------------------ |
+| `make`           | Build `dist/bin/compression-demo`.                                                                |
+| `make run`       | Build if needed and open the interactive menu.                                                   |
+| `make analyze-c` | Run Clang static analysis and write reports under `dist/analyzer/`.                              |
+| `make clean`     | Remove the executable and analyzer reports under `dist/analyzer/` and `dist/cache/clang-analyzer/`. |
 
 See the repository [README](../../README.md) for the Makefile walkthrough and all project commands.
 
@@ -107,7 +108,8 @@ The Docs site is independent of the C executable. From the repository root, inst
 | `pnpm install --frozen-lockfile` | Install exactly the dependencies recorded by the lockfile.             |
 | `pnpm run docs`                  | Start the local Docs development server; stop it with `Ctrl+C`.        |
 | `pnpm run build`                 | Build static pages under `dist/docs/`.                                 |
-| `pnpm run quality`               | Run the repository quality checks configured in `config/quality.json`. |
+| `pnpm run quality`               | Run configured checks on changed and untracked files.                   |
+| `pnpm run quality:all`           | Run the full configured quality scope.                                 |
 | `pnpm run format:c`              | Format the C sources with the configured clang-format style.           |
 | `pnpm run format:c:check`        | Check C formatting without changing files.                             |
 | `pnpm run docs:doxygen`          | Generate the Doxygen reference under `dist/doxygen/`.                  |
