@@ -9,7 +9,7 @@
 		"out": "dist/docs"
 	},
 	"scripts": {
-		"docs": "docs dev --port 3010",
+		"docs": "docs dev --port 3010 --open",
 		"docs:doxygen": "node scripts/run-native-tool.mjs doxygen config/Doxyfile",
 		"build": "node scripts/run-native-tool.mjs make && docs build --out dist/docs",
 		"hygiene": "node scripts/hygiene.mjs",

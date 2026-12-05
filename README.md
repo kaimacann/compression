@@ -46,11 +46,22 @@ The Makefile builds one executable from `src/c/main`, `src/c/compression`, `src/
 
 `make run` is the normal command for demonstrating the program. Use `make` when you only need a fresh executable, and `make clean && make` to force a complete rebuild. The Makefile does not install the executable globally; run it from the repository with `./compression-demo` after building.
 
+## Development
+
+### Local servers
+
+Start the repository's Docs site and open it in your browser:
+
+```sh
+pnpm run docs
+```
+
+The site runs on port `3010`. The compression program itself runs in the terminal with `make run`; it is not a web server.
+
 ### Checks
 
 | Command                   | Purpose                                                                                           |
 | ------------------------- | ------------------------------------------------------------------------------------------------- |
-| `pnpm run docs`           | Start the local Docs development server on port 3010. Stop it with `Ctrl+C`.                      |
 | `pnpm run build`          | Build the static Docs site under `dist/docs`.                                                     |
 | `pnpm run hygiene`        | Run configured checks, including the C build and parameter-tag validation.                        |
 | `pnpm run format`         | Format the README and editable Docs Markdown in place; the verbatim assessment brief is excluded. |
@@ -60,8 +71,6 @@ The Makefile builds one executable from `src/c/main`, `src/c/compression`, `src/
 | `pnpm run docs:doxygen`   | Generate the C API reference under `dist/doxygen`; requires Doxygen.                              |
 
 Install `clang-format` only when using the C formatting commands.
-
-## Development
 
 ### Project material
 
