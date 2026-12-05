@@ -96,9 +96,21 @@ Run Make commands from the repository root. The default target compiles the C so
     </tr>
     <tr>
       <td>
+        <code>make analyze-c</code>
+      </td>
+      <td>
+        Run Clang static analysis and write <code>.plist</code> reports under{" "}
+        <code>dist/analyzer/</code>.
+      </td>
+    </tr>
+    <tr>
+      <td>
         <code>make clean</code>
       </td>
-      <td>Remove the executable and root-level analyzer output.</td>
+      <td>
+        Remove the executable and analyzer reports under{" "}
+        <code>dist/analyzer/</code>.
+      </td>
     </tr>
   </tbody>
 </table>

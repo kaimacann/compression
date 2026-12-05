@@ -3,6 +3,9 @@ CPPFLAGS ?=
 CFLAGS ?= -std=c11 -Wall -Wextra -pedantic
 PROGRAM := compression-demo
 LDLIBS ?= -lm
+ANALYZER ?= clang
+ANALYZER_OUTPUT_DIR := dist/analyzer
+ANALYZER_SOURCES := $(shell find src/c tests/c -type f -name '*.c' -print)
 
 SOURCES := \
 	src/c/main/main.c \
@@ -22,7 +25,7 @@ HEADERS := \
 	src/c/encryption/encryption.h \
 	src/c/login/login.h
 
-.PHONY: all run clean format-c format-c-check check-doc-params test-media-output \
+.PHONY: all run clean analyze-c format-c format-c-check check-doc-params test-media-output \
 	test-archive-roundtrip test-codec-primitives test-vector-transform test-media-jpeg-io
 
 all: $(PROGRAM)
@@ -32,6 +35,13 @@ $(PROGRAM): $(SOURCES) $(HEADERS)
 
 run: $(PROGRAM)
 	./$(PROGRAM)
+
+analyze-c:
+	@set -e; for source in $(ANALYZER_SOURCES); do \
+		output="$(ANALYZER_OUTPUT_DIR)/$$(basename "$$source" .c).plist"; \
+		mkdir -p "$$(dirname "$$output")"; \
+		$(ANALYZER) $(CPPFLAGS) $(CFLAGS) --analyze -Xanalyzer -analyzer-output=plist -o "$$output" "$$source"; \
+	done
 
 format-c:
 	clang-format --style=file:config/.clang-format -i $(SOURCES) $(HEADERS)
@@ -73,4 +83,5 @@ test-media-jpeg-io:
 		"$$binary"
 
 clean:
-	rm -f $(PROGRAM) *.plist
+	rm -f $(PROGRAM)
+	rm -rf $(ANALYZER_OUTPUT_DIR)
