@@ -65,7 +65,8 @@ int main(void) {
         fputs("Could not allocate the output path.\n", stderr);
         goto cleanup;
     }
-    if (writeOutputs(&output, 1, source, sizeof(source) - 1, 1)) {
+    OutputBatch batch = {&output, 1, source, sizeof(source) - 1, 1};
+    if (writeOutputs(&batch)) {
         if (remove(destination) || !output.backup || rename(output.backup, destination))
             fputs("Could not restore the directory after the regression was reproduced.\n", stderr);
         fputs("--force unexpectedly replaced a directory target.\n", stderr);

@@ -1,23 +1,34 @@
 {
 	"name": "compression-project-docs",
 	"type": "module",
-	"version": "0.0.1",
+	"version": "0.15.48",
 	"packageManager": "pnpm@10.30.3",
 	"docs": {
 		"title": "Compression",
+		"errorReporting": {
+			"endpoint": "https://terrasymposium.com/api/error-report",
+			"site": "compression"
+		},
 		"description": "Assessment brief, submission guidance, and project proposal.",
 		"out": "dist/docs"
 	},
 	"scripts": {
-		"docs": "docs dev --port 3010 --open",
+		"docs": "mkdir -p dist/cache/astro-types && pnpm exec docs dev --port 3010 --open",
 		"docs:doxygen": "node scripts/run-native-tool.mjs doxygen config/Doxyfile",
-		"build": "node scripts/run-native-tool.mjs make && docs build --out dist/docs",
+		"build": "node scripts/run-native-tool.mjs make && mkdir -p dist/cache/astro-types && pnpm exec docs build --out dist/docs",
 		"hygiene": "node scripts/hygiene.mjs",
-		"changeset": "changeset",
+		"quality": "node \"$(git rev-parse --show-toplevel)/scripts/quality-runner.mjs\" quality",
+		"quality:all": "node \"$(git rev-parse --show-toplevel)/scripts/quality-runner.mjs\" quality --all",
+		"changeset": "node config/node_modules/@changesets/cli/bin.js",
+		"changeset:status": "node config/node_modules/@changesets/cli/bin.js status",
+		"version-packages": "node config/node_modules/@changesets/cli/bin.js version",
 		"format:c": "node scripts/run-native-tool.mjs make format-c",
 		"format:c:check": "node scripts/run-native-tool.mjs make format-c-check",
+		"verify": "pnpm run quality:all && pnpm run build && pnpm run test",
 		"test": "node --test scripts/run-native-tool.test.mjs && make test-media-output && make test-archive-roundtrip && make test-codec-primitives && make test-vector-transform && make test-media-jpeg-io",
-		"format": "prettier --write README.md 'docs/**/*.{md,mdx}' '!docs/assessment/assignment/brief.md'",
+		"format": "prettier --write README.md 'docs/**/*.{md,mdx}' '!docs/assessment/assignment/brief.mdx'",
+		"skills:prepare": "terra-skills prepare",
+		"skills:check": "terra-skills check",
 		"prepare": "husky"
 	},
 	"devDependencies": {
@@ -25,12 +36,13 @@
 		"@eslint/js": "^10.0.1",
 		"@terra-symposium/docs": "latest",
 		"@terra-symposium/hygiene": "latest",
+		"@terra-symposium/skills": "latest",
 		"@terra-symposium/styling": "latest",
 		"astro": "^7.4.4",
 		"eslint": "^10.13.0",
 		"globals": "^16.5.0",
 		"husky": "^9.1.7",
-		"knip": "^6.44.1",
+		"knip": "^6.47.0",
 		"prettier": "^3.9.10"
 	}
 }

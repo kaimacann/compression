@@ -1,7 +1,9 @@
 {
   "$schema": "../node_modules/@terra-symposium/hygiene/quality.schema.json",
   "root": ".",
-  "sourceRoots": ["."],
+  "sourceRoots": [
+    "."
+  ],
   "extensions": [
     ".astro",
     ".c",
@@ -31,17 +33,26 @@
     ".yaml",
     ".yml"
   ],
-  "languageProfiles": ["c", "java", "python"],
+  "languageProfiles": [
+    "c",
+    "java",
+    "python"
+  ],
   "qualityCommands": [
     {
       "name": "c-doc-params",
       "command": "make",
-      "args": ["check-doc-params"]
+      "args": [
+        "check-doc-params"
+      ]
     },
     {
       "name": "format-c",
       "command": "pnpm",
-      "args": ["run", "format:c:check"]
+      "args": [
+        "run",
+        "format:c:check"
+      ]
     }
   ],
   "tools": {
@@ -80,13 +91,18 @@
     "required": {
       "types": true,
       "functions": true,
-      "exportedFunctions": true
+      "exportedFunctions": true,
+      "importSection": true,
+      "fileHeader": true,
+      "multilineTsdoc": true
     }
   },
   "autofix": {
     "document": false
   },
   "security": {
-    "runtimeRoots": ["scripts/run-native-tool.test.mjs"]
+    "runtimeRoots": [
+      "scripts/run-native-tool.test.mjs"
+    ]
   }
 }

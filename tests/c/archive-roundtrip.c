@@ -74,7 +74,7 @@ static int roundTrip(const char *directory, const char *name, const unsigned cha
     snprintf(input, sizeof(input), "%s/%s.input", directory, name);
     snprintf(archive, sizeof(archive), "%s/%s.tcmp", directory, name);
     snprintf(restored, sizeof(restored), "%s/%s.restored", directory, name);
-    if (!writeBytes(input, source, length) || !archiveFile(input, archive))
+    if (!writeBytes(input, source, length) || !archiveFile((CompressionPaths){input, archive}))
         goto cleanup;
     file = fopen(archive, "rb");
     if (!file)
@@ -86,7 +86,7 @@ static int roundTrip(const char *directory, const char *name, const unsigned cha
     mode = fgetc(file);
     if (fclose(file) || mode != expectedMode)
         goto cleanup;
-    if (!decompressFile(archive, restored) || !filesEqual(input, restored))
+    if (!decompressFile((CompressionPaths){archive, restored}) || !filesEqual(input, restored))
         goto cleanup;
     success = 1;
 
@@ -133,7 +133,7 @@ int main(void) {
     snprintf(archive, sizeof(archive), "%s/corrupt.tcmp", directory);
     snprintf(corrupted, sizeof(corrupted), "%s/corrupt-bad.tcmp", directory);
     snprintf(restored, sizeof(restored), "%s/corrupt.restored", directory);
-    if (!writeBytes(input, raw, sizeof(raw)) || !archiveFile(input, archive))
+    if (!writeBytes(input, raw, sizeof(raw)) || !archiveFile((CompressionPaths){input, archive}))
         goto cleanup;
     file = fopen(archive, "r+b");
     if (!file || fseek(file, -1, SEEK_END)) {
@@ -162,7 +162,7 @@ int main(void) {
         perror("rename corrupt archive");
         goto cleanup;
     }
-    if (decompressFile(corrupted, restored) || access(restored, F_OK) == 0) {
+    if (decompressFile((CompressionPaths){corrupted, restored}) || access(restored, F_OK) == 0) {
         fputs("A corrupt archive was accepted or left a partial output.\n", stderr);
         goto cleanup;
     }

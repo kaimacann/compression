@@ -1,7 +1,7 @@
 CC ?= cc
 CPPFLAGS ?=
 CFLAGS ?= -std=c11 -Wall -Wextra -pedantic
-PROGRAM := compression-demo
+PROGRAM := dist/bin/compression-demo
 LDLIBS ?= -lm
 ANALYZER ?= clang
 ANALYZER_OUTPUT_DIR := dist/analyzer
@@ -31,6 +31,7 @@ HEADERS := \
 all: $(PROGRAM)
 
 $(PROGRAM): $(SOURCES) $(HEADERS)
+	mkdir -p dist/bin
 	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ $(SOURCES) $(LDLIBS)
 
 run: $(PROGRAM)
@@ -84,4 +85,4 @@ test-media-jpeg-io:
 
 clean:
 	rm -f $(PROGRAM)
-	rm -rf $(ANALYZER_OUTPUT_DIR)
+	rm -rf $(ANALYZER_OUTPUT_DIR) dist/cache/clang-analyzer
