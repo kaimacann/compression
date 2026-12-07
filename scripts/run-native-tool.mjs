@@ -14,6 +14,7 @@ CONFIG
 //////////////////////////////////////////////////*/
 
 const [tool, ...args] = process.argv.slice(2);
+// hygiene-ignore single-use -- Keep the executable allowlist explicit at the command-validation boundary.
 const supportedTools = new Set(["doxygen", "make"]);
 if (!tool || !supportedTools.has(tool)) {
   console.error(

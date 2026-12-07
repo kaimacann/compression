@@ -1,5 +1,5 @@
 {
-  "$schema": "../node_modules/@terra-symposium/standards-quality/quality.schema.json",
+  "$schema": "../node_modules/@terra-symposium/hygiene/quality.schema.json",
   "root": ".",
   "sourceRoots": ["."],
   "extensions": [
@@ -59,7 +59,7 @@
     "accessibility": true,
     "display-name": true,
     "performance-patterns": true,
-    "documented-commands": true,
+    "documented-cmds": true,
     "lint": true,
     "knip": true,
     "dead-code": true,

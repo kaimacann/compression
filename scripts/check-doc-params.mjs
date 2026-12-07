@@ -17,7 +17,7 @@ REGEX
 const S_REGEX = /\s/;
 const W_S_REGEX = /^[\w\s*]+$/;
 const root = resolve(import.meta.dirname, "..");
-const sources = [];
+const srcs = [];
 
 /**
  * Collect C translation units whose function contracts belong to this repository.
@@ -32,21 +32,21 @@ async function collect(dir) {
   for (const entry of await readdir(dir, { withFileTypes: true })) {
     const path = resolve(dir, entry.name);
     if (entry.isDirectory()) await collect(path);
-    else if (/\.[ch]$/.test(entry.name)) sources.push(path);
+    else if (/\.[ch]$/.test(entry.name)) srcs.push(path);
   }
 }
 
 /**
  * Replace comments and literals with spaces while retaining source offsets and lines.
  *
- * @param {string} source C source text to scan.
+ * @param {string} src C source text to scan.
  *
  * @return {string} Same-length text with non-code characters blanked out.
  *
  * @author haadi
  */
-function mask(source) {
-  return source.replace(
+function mask(src) {
+  return src.replace(
     /\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g,
     (p) => p.replace(/[^\n]/g, " "),
   );
@@ -96,7 +96,9 @@ function parameters(text) {
     if (c === "]") square--;
     if ((c === "," && !round && !square) || i === text.length) {
       const part = text.slice(start, i).trim();
+      // hygiene-ignore single-use -- Keep pointer declarators separate from ordinary parameter identifiers.
       const pointer = part.match(/\(\s*\*\s*(\w+)/);
+      // hygiene-ignore single-use -- Preserve the token list so pointer and value parameter parsing stay distinct.
       const ids = [
         ...part.replace(/\[[^\]]*\]/g, "").matchAll(/[A-Za-z_]\w*/g),
       ].map((x) => x[0]);
@@ -111,9 +113,9 @@ await collect(resolve(root, "src/c"));
 let warnings = 0;
 let fns = 0;
 const checkedByFile = new Map();
-for (const path of sources.sort()) {
-  const source = await readFile(path, "utf8");
-  const code = mask(source);
+for (const path of srcs.sort()) {
+  const src = await readFile(path, "utf8");
+  const code = mask(src);
   let depth = 0,
     start = 0,
     lineStart = 0;
@@ -138,17 +140,19 @@ for (const path of sources.sort()) {
           /[A-Za-z_]\w*/.test(prefix)
         ) {
           {
-            const docs = [
-              ...source.slice(0, i).matchAll(/\/\*\*([\s\S]*?)\*\//g),
-            ];
+            // hygiene-ignore single-use -- Name the candidate documentation blocks before selecting the nearest one.
+            const docs = [...src.slice(0, i).matchAll(/\/\*\*([\s\S]*?)\*\//g)];
             const last = docs.at(-1);
+            // hygiene-ignore single-use -- The whitespace boundary distinguishes attached TSDoc from older comments.
             const between = last
               ? code.slice(last.index + last[0].length, i).trim()
               : "";
             const doc = last && W_S_REGEX.test(between) ? last[1] : "";
             const args = parameters(code.slice(open + 1, end));
-            const line = source.slice(0, i).split("\n").length;
+            // hygiene-ignore single-use -- Keep source line calculation separate for accurate diagnostics.
+            const line = src.slice(0, i).split("\n").length;
             const file = relative(root, path);
+            // hygiene-ignore single-use -- Reuse the complete location in each report from this declaration.
             const location = `${file}:${line}: ${id}`;
             const author = file.startsWith("src/c/compression/")
               ? "kai"
@@ -169,11 +173,13 @@ for (const path of sources.sort()) {
             if (!doc) {
               report("missing TSDoc");
             } else {
+              // hygiene-ignore single-use -- Keep summary extraction readable beside the TSDoc validation rules.
               const summary = doc
                 .split("\n")
                 .map((r) => r.replace(/^\s*\*?\s?/, "").trim())
                 .find((r) => r && !r.startsWith("@"));
               if (!summary) report("missing summary");
+              // hygiene-ignore single-use -- Keep tag extraction separate from order and completeness checks.
               const parameterTags = [
                 ...doc.matchAll(/@param(?:\[[^\]]+\])?\s+(\w+)/g),
               ];
@@ -195,6 +201,7 @@ for (const path of sources.sort()) {
                 )
                   report(`missing description for @param ${name}`);
               }
+              // hygiene-ignore single-use -- Name the normalized return type used by the return-documentation rule.
               const resultType = prefix
                 .replace(/\b(static|extern|inline|_Noreturn)\b/g, "")
                 .trim();

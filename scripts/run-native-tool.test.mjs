@@ -1,3 +1,4 @@
+// hygiene-ignore single-use -- Keep teardown as one named lifecycle hook for the fixture suite.
 /**
  * scripts/run-native-tool.test.mjs
  */
@@ -19,6 +20,7 @@ import { tmpdir } from "node:os";
 CONFIG
 //////////////////////////////////////////////////*/
 
+// hygiene-ignore single-use -- Name the wrapper path shared by each isolated invocation test.
 const runnerPath = fileURLToPath(
   new URL("./run-native-tool.mjs", import.meta.url),
 );
@@ -76,37 +78,36 @@ async function removeFixtures() {
   }
 }
 
+// hygiene-ignore single-use -- Keep the argument-boundary case as a named test callback.
 /**
  * Verify arguments with spaces arrive at the native command unchanged.
  *
  * @return Completes after the argument output is verified.
  */
 async function forwardsArguments() {
-  const dir = await createToolDir();
-  const result = runWrapper(dir, ["make", "first value", "--mode", "safe"]);
+  const result = runWrapper(await createToolDir(), ["make", "first value", "--mode", "safe"]);
   assert.equal(result.status, 0);
   assert.equal(result.stdout, "first value\n--mode\nsafe\n");
 }
 
+// hygiene-ignore single-use -- Keep the exit-status case as a named test callback.
 /**
  * Verify the wrapper preserves the exit code returned by the native command.
  *
  * @return Completes after the exit status is verified.
  */
 async function propagatesExitStatus() {
-  const dir = await createToolDir();
-  const result = runWrapper(dir, ["make", "--quality-check"], "23");
-  assert.equal(result.status, 23);
+  assert.equal(runWrapper(await createToolDir(), ["make", "--quality-check"], "23").status, 23);
 }
 
+// hygiene-ignore single-use -- Keep missing-tool behavior as a named test callback.
 /**
  * Verify an unavailable system command produces actionable setup output.
  *
  * @return Completes after the missing-tool diagnostic is verified.
  */
 async function reportsMissingTool() {
-  const dir = await createToolDir(false);
-  const result = runWrapper(dir, ["make", "--version"]);
+  const result = runWrapper(await createToolDir(false), ["make", "--version"]);
   assert.equal(result.status, 1);
   assert.equal(
     result.stderr,

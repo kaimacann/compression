@@ -23,8 +23,8 @@
   "devDependencies": {
     "@changesets/cli": "^3.0.3",
     "@eslint/js": "^10.0.1",
-    "@terra-symposium/docs": "^0.4.14",
-    "@terra-symposium/standards-quality": "2.2.0",
+    "@terra-symposium/docs": "^0.4.40",
+    "@terra-symposium/hygiene": "3.0.2",
     "astro": "^7.4.4",
     "eslint": "^10.13.0",
     "globals": "^16.5.0",

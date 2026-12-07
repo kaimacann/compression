@@ -1,5 +1,5 @@
 allowBuilds:
   esbuild: true
   sharp: true
-lockfileDir: config
+lockfileDir: .
 virtualStoreDir: ../node_modules/.pnpm
