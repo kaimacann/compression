@@ -20,15 +20,15 @@ The first command installs the locked Docs dependencies. `make run` builds `comp
 
 The Makefile builds one executable from `src/c/main`, `src/c/compression`, `src/c/encryption`, and `src/c/login`. `SOURCES` lists its C translation units; `HEADERS` lists headers whose changes must trigger a rebuild. `$(CC)` is the compiler, `$(CPPFLAGS)` supplies preprocessor options, `$(CFLAGS)` selects C11 and warning flags, and `$(LDLIBS)` links the math library. Override them on the command line when needed, for example `make CC=clang` or `make CFLAGS='-std=c11 -Wall -Wextra -pedantic -g -O0'`.
 
-| Command                 | Purpose                                                                                     |
-| ----------------------- | ------------------------------------------------------------------------------------------- |
-| `make`                  | Build `dist/bin/compression-demo`; this is the default target.                              |
-| `make run`              | Build if needed, then run the interactive menu.                                             |
-| `make analyze-c`        | Run Clang static analysis and write `.plist` reports under `dist/analyzer/`.                |
-| `make clean`            | Remove the executable and reports under `dist/analyzer/` and `dist/cache/clang-analyzer/`.  |
-| `make check-doc-params` | List documented C functions that lack `@param` tags; exit unsuccessfully if any are found.  |
-| `make format-c`         | Format the executable's listed C sources and headers in place; requires `clang-format`.     |
-| `make format-c-check`   | Check that same formatting without changing files.                                          |
+| Command                 | Purpose                                                                                    |
+| ----------------------- | ------------------------------------------------------------------------------------------ |
+| `make`                  | Build `dist/bin/compression-demo`; this is the default target.                             |
+| `make run`              | Build if needed, then run the interactive menu.                                            |
+| `make analyze-c`        | Run Clang static analysis and write `.plist` reports under `dist/analyzer/`.               |
+| `make clean`            | Remove the executable and reports under `dist/analyzer/` and `dist/cache/clang-analyzer/`. |
+| `make check-doc-params` | List documented C functions that lack `@param` tags; exit unsuccessfully if any are found. |
+| `make format-c`         | Format the executable's listed C sources and headers in place; requires `clang-format`.    |
+| `make format-c-check`   | Check that same formatting without changing files.                                         |
 
 `make run` is the normal command for demonstrating the program. Use `make` when you only need a fresh executable, and `make clean && make` to force a complete rebuild. The Makefile does not install the executable globally; run it from the repository with `./dist/bin/compression-demo` after building.
 

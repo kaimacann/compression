@@ -32,15 +32,15 @@ PNG, JPEG, and PDF inputs support unchanged output or Terra sketch vector output
 
 The Makefile builds one executable from the C source tree. `SOURCES` lists its translation units; `HEADERS` lists headers whose changes must trigger a rebuild. `$(CC)` is the compiler, `$(CPPFLAGS)` supplies preprocessor options, `$(CFLAGS)` selects C11 and warning flags, and `$(LDLIBS)` links the math library. Override them on the command line when needed, for example `make CC=clang` or `make CFLAGS='-std=c11 -Wall -Wextra -pedantic -g -O0'`.
 
-| Command                 | Purpose                                                                                    |
-| ----------------------- | ------------------------------------------------------------------------------------------ |
-| `make`                  | Build `dist/bin/compression-demo`; this is the default target.                               |
-| `make run`              | Build if needed, then run the interactive menu.                                            |
-| `make analyze-c`        | Run Clang static analysis for C sources and write `.plist` reports under `dist/analyzer/`. |
+| Command                 | Purpose                                                                                             |
+| ----------------------- | --------------------------------------------------------------------------------------------------- |
+| `make`                  | Build `dist/bin/compression-demo`; this is the default target.                                      |
+| `make run`              | Build if needed, then run the interactive menu.                                                     |
+| `make analyze-c`        | Run Clang static analysis for C sources and write `.plist` reports under `dist/analyzer/`.          |
 | `make clean`            | Remove the executable and analyzer reports under `dist/analyzer/` and `dist/cache/clang-analyzer/`. |
-| `make check-doc-params` | List documented C functions that lack `@param` tags; exit unsuccessfully if any are found. |
-| `make format-c`         | Format the executable's listed C sources and headers in place; requires `clang-format`.    |
-| `make format-c-check`   | Check that same formatting without changing files.                                         |
+| `make check-doc-params` | List documented C functions that lack `@param` tags; exit unsuccessfully if any are found.          |
+| `make format-c`         | Format the executable's listed C sources and headers in place; requires `clang-format`.             |
+| `make format-c-check`   | Check that same formatting without changing files.                                                  |
 
 `make run` is the normal command for demonstrating the program. Use `make` when you only need a fresh executable, and `make clean && make` to force a complete rebuild. The Makefile does not install the executable globally; run it from the repository with `./dist/bin/compression-demo` after building.
 
@@ -58,20 +58,20 @@ The site runs on port `3010`. The compression program itself runs in the termina
 
 ### Checks
 
-| Command                   | Purpose                                                                                           |
-| ------------------------- | ------------------------------------------------------------------------------------------------- |
-| `pnpm run quality`        | Run configured checks on changed and untracked files.                                              |
-| `pnpm run quality:all`    | Run the full configured quality scope, including C documentation parameters and formatting.       |
-| `pnpm run hygiene`        | Run the configured Terra Hygiene checks directly.                                                 |
-| `pnpm run build`          | Build the C program and the static Docs site under `dist/docs`.                                   |
-| `pnpm run test`           | Check the native-tool wrapper and run the C archive, codec, vector, and media regression suites.   |
-| `pnpm run verify`         | Run full Quality, build, and test commands.                                                       |
-| `pnpm run format`         | Format the README and editable Docs Markdown; the verbatim assessment brief is excluded.          |
-| `pnpm run format:c`       | Run `make format-c`.                                                                              |
-| `pnpm run format:c:check` | Run `make format-c-check`.                                                                        |
-| `pnpm run docs:doxygen`   | Generate the C API reference under `dist/doxygen`; requires Doxygen.                              |
-| `pnpm run skills:prepare` | Prepare discovery files for repository-authored skills.                                           |
-| `pnpm run skills:check`   | Check that generated skill discovery files match their sources.                                   |
+| Command                   | Purpose                                                                                          |
+| ------------------------- | ------------------------------------------------------------------------------------------------ |
+| `pnpm run quality`        | Run configured checks on changed and untracked files.                                            |
+| `pnpm run quality:all`    | Run the full configured quality scope, including C documentation parameters and formatting.      |
+| `pnpm run hygiene`        | Run the configured Terra Hygiene checks directly.                                                |
+| `pnpm run build`          | Build the C program and the static Docs site under `dist/docs`.                                  |
+| `pnpm run test`           | Check the native-tool wrapper and run the C archive, codec, vector, and media regression suites. |
+| `pnpm run verify`         | Run full Quality, build, and test commands.                                                      |
+| `pnpm run format`         | Format the README and editable Docs Markdown; the verbatim assessment brief is excluded.         |
+| `pnpm run format:c`       | Run `make format-c`.                                                                             |
+| `pnpm run format:c:check` | Run `make format-c-check`.                                                                       |
+| `pnpm run docs:doxygen`   | Generate the C API reference under `dist/doxygen`; requires Doxygen.                             |
+| `pnpm run skills:prepare` | Prepare discovery files for repository-authored skills.                                          |
+| `pnpm run skills:check`   | Check that generated skill discovery files match their sources.                                  |
 
 Install `clang-format` only when using the C formatting commands.
 

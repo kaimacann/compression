@@ -40,11 +40,11 @@ pnpm --version
 
 Run Make commands from the repository root. The default target compiles the C sources with C11 and warning flags; the executable is written to `dist/bin/compression-demo`.
 
-| Command          | Effect                                                                                           |
-| ---------------- | ------------------------------------------------------------------------------------------------ |
-| `make`           | Build `dist/bin/compression-demo`.                                                                |
-| `make run`       | Build if needed and open the interactive menu.                                                   |
-| `make analyze-c` | Run Clang static analysis and write reports under `dist/analyzer/`.                              |
+| Command          | Effect                                                                                              |
+| ---------------- | --------------------------------------------------------------------------------------------------- |
+| `make`           | Build `dist/bin/compression-demo`.                                                                  |
+| `make run`       | Build if needed and open the interactive menu.                                                      |
+| `make analyze-c` | Run Clang static analysis and write reports under `dist/analyzer/`.                                 |
 | `make clean`     | Remove the executable and analyzer reports under `dist/analyzer/` and `dist/cache/clang-analyzer/`. |
 
 See the repository [README](../../README.md) for the Makefile walkthrough and all project commands.
@@ -103,15 +103,15 @@ Use `--force` only when replacing existing output paths is intentional. Create t
 
 The Docs site is independent of the C executable. From the repository root, install the lockfile dependencies once and start the development server.
 
-| Command                          | Effect                                                                 |
-| -------------------------------- | ---------------------------------------------------------------------- |
-| `pnpm install --frozen-lockfile` | Install exactly the dependencies recorded by the lockfile.             |
-| `pnpm run docs`                  | Start the local Docs development server; stop it with `Ctrl+C`.        |
-| `pnpm run build`                 | Build static pages under `dist/docs/`.                                 |
-| `pnpm run quality`               | Run configured checks on changed and untracked files.                   |
-| `pnpm run quality:all`           | Run the full configured quality scope.                                 |
-| `pnpm run format:c`              | Format the C sources with the configured clang-format style.           |
-| `pnpm run format:c:check`        | Check C formatting without changing files.                             |
-| `pnpm run docs:doxygen`          | Generate the Doxygen reference under `dist/doxygen/`.                  |
+| Command                          | Effect                                                          |
+| -------------------------------- | --------------------------------------------------------------- |
+| `pnpm install --frozen-lockfile` | Install exactly the dependencies recorded by the lockfile.      |
+| `pnpm run docs`                  | Start the local Docs development server; stop it with `Ctrl+C`. |
+| `pnpm run build`                 | Build static pages under `dist/docs/`.                          |
+| `pnpm run quality`               | Run configured checks on changed and untracked files.           |
+| `pnpm run quality:all`           | Run the full configured quality scope.                          |
+| `pnpm run format:c`              | Format the C sources with the configured clang-format style.    |
+| `pnpm run format:c:check`        | Check C formatting without changing files.                      |
+| `pnpm run docs:doxygen`          | Generate the Doxygen reference under `dist/doxygen/`.           |
 
 Assignment requirements and the separately authored business and technical proposals are grouped under [Assessment](/assessment/).

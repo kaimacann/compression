@@ -65,6 +65,10 @@ after(async () => {
 	}
 });
 
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
+
 test('forwards native-tool arguments without changing their boundaries', async () => {
 	const result = runWrapper(await createToolDir(), ['make', 'first value', '--mode', 'safe']);
 	assert.equal(result.status, 0);
