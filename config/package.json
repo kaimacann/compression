@@ -35,7 +35,7 @@
 		"@changesets/cli": "^3.0.3",
 		"@eslint/js": "^10.0.1",
 		"@terra-symposium/docs": "latest",
-		"@terra-symposium/hygiene": "latest",
+		"@terra-symposium/hygiene": "3.0.2",
 		"@terra-symposium/skills": "latest",
 		"eslint": "^10.13.0",
 		"globals": "^16.5.0",
