@@ -3,10 +3,12 @@
 	"ignoreBinaries": [
 		// System tools invoked by the Makefile and package scripts, not npm dependencies.
 		"doxygen",
-		"make"
+		"make",
+		"terra-skills"
 	],
 	"ignoreDependencies": [
-		// Loaded dynamically by scripts/quality-runner.mjs from the configured package root.
-		"@terra-symposium/hygiene"
+		// Loaded dynamically by the quality runner and referenced by the repository skill scripts.
+		"@terra-symposium/hygiene",
+		"@terra-symposium/skills"
 	]
 }
