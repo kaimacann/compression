@@ -1,11 +1,9 @@
 [
-  {
-    "label": "Run shell code block",
-    "command": "cd \"$(git -C \"$(dirname \"$ZED_FILE\")\" rev-parse --show-toplevel)\" || exit\ncase \"$ZED_FILE\" in\n  *.md|*.markdown)\n    awk -v row=\"$ZED_ROW\" '\n      NR < row {\n        if (/^[[:space:]]*(```|~~~)/) inside = !inside\n        next\n      }\n      NR == row && /^[[:space:]]*(```|~~~)/ {\n        inside = !inside\n        next\n      }\n      /^[[:space:]]*(```|~~~)/ {\n        if (inside) exit\n        inside = !inside\n        next\n      }\n      inside { print }\n    ' \"$ZED_FILE\" | sh\n    ;;\n  *)\n    sh \"$ZED_FILE\"\n    ;;\nesac",
-    "tags": [
-      "bash-script"
-    ],
-    "use_new_terminal": true,
-    "allow_concurrent_runs": true
-  }
+	{
+		"label": "Run shell code block",
+		"command": "cd \"$(git -C \"$(dirname \"$ZED_FILE\")\" rev-parse --show-toplevel)\" || exit\ncase \"$ZED_FILE\" in\n  *.md|*.markdown)\n    awk -v row=\"$ZED_ROW\" '\n      NR < row {\n        if (/^[[:space:]]*(```|~~~)/) inside = !inside\n        next\n      }\n      NR == row && /^[[:space:]]*(```|~~~)/ {\n        inside = !inside\n        next\n      }\n      /^[[:space:]]*(```|~~~)/ {\n        if (inside) exit\n        inside = !inside\n        next\n      }\n      inside { print }\n    ' \"$ZED_FILE\" | sh\n    ;;\n  *)\n    sh \"$ZED_FILE\"\n    ;;\nesac",
+		"tags": ["bash-script"],
+		"use_new_terminal": true,
+		"allow_concurrent_runs": true
+	}
 ]

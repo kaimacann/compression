@@ -1,5 +1,6 @@
 /**
  * scripts/run-native-tool.mjs
+ * Runs native build and test tools with isolated output handling.
  */
 
 /*//////////////////////////////////////////////////

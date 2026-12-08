@@ -37,8 +37,6 @@
 		"@terra-symposium/docs": "latest",
 		"@terra-symposium/hygiene": "latest",
 		"@terra-symposium/skills": "latest",
-		"@terra-symposium/styling": "latest",
-		"astro": "^7.4.4",
 		"eslint": "^10.13.0",
 		"globals": "^16.5.0",
 		"husky": "^9.1.7",

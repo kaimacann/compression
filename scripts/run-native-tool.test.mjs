@@ -1,5 +1,6 @@
 /**
  * scripts/run-native-tool.test.mjs
+ * Tests native tool process and output handling.
  */
 
 /*//////////////////////////////////////////////////

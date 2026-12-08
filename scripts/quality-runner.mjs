@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 /**
  * scripts/quality-runner.mjs
+ * Prepares repository scope and invokes the configured Quality runner.
  */
 
 /*//////////////////////////////////////////////////
 IMPORTS
 //////////////////////////////////////////////////*/
 
+// API
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { basename, delimiter, dirname, join, relative, resolve, sep } from 'node:path';
@@ -19,12 +21,12 @@ const cwd = resolve(process.cwd());
 const packagePath = relative(root, cwd);
 if (packagePath.startsWith('..' + sep) || packagePath === '..') throw new Error(`Quality must run inside ${root}`);
 const repoPackage = packagePath === '' || packagePath === 'config';
-const baseConfig = [join(root, 'quality.json'), join(root, 'config/quality.json')].find(existsSync);
-if (!baseConfig) throw new Error(`Missing quality.json in ${root}`);
+const baseCfg = [join(root, 'quality.json'), join(root, 'config/quality.json')].find(existsSync);
+if (!baseCfg) throw new Error(`Missing quality.json in ${root}`);
 const args = process.argv.slice(2).filter(arg => arg !== '--');
 
 if (process.env.QUALITY_RUNNER_SCOPE_ONLY === '1') {
-	console.log(JSON.stringify({ root, package: packagePath || '.', scope: repoPackage ? 'repository' : 'package', config: baseConfig, args }));
+	console.log(JSON.stringify({ root, package: packagePath || '.', scope: repoPackage ? 'repository' : 'package', config: baseCfg, args }));
 	process.exit(0);
 }
 
@@ -42,7 +44,7 @@ if ((repoName === 'uni' || repoName === 'standards') && process.env.QUALITY_RUNN
 	process.exit(result.status ?? 1);
 }
 
-const raw = JSON.parse(readFileSync(baseConfig, 'utf8'));
+const raw = JSON.parse(readFileSync(baseCfg, 'utf8'));
 raw.root = root;
 raw.configRoot = existsSync(join(root, 'config')) ? join(root, 'config') : root;
 const genLinks = [];
@@ -90,8 +92,8 @@ if (!repoPackage) {
 const cacheRoot = join(root, 'dist/cache/quality-runner');
 mkdirSync(cacheRoot, { recursive: true });
 const tmpDir = mkdtempSync(join(cacheRoot, 'run-'));
-const configPath = join(tmpDir, 'quality.json');
-writeFileSync(configPath, JSON.stringify(raw));
+const cfgPath = join(tmpDir, 'quality.json');
+writeFileSync(cfgPath, JSON.stringify(raw));
 try {
 	let modulePath;
 	if (repoName === 'standards' && existsSync(join(root, 'packages/hygiene/dist/lib/runner.js'))) modulePath = join(root, 'packages/hygiene/dist/lib/runner.js');
@@ -110,7 +112,7 @@ try {
 	if (!modulePath) throw new Error('Install @terra-symposium/hygiene in this repository before running Quality.');
 	if (args[0] === 'quality' && !args.includes('--warn') && !args.includes('--fix') && !args.includes('--safe-fix')) args.push('--fix');
 	const { runQualityFromCfg } = await import(pathToFileURL(modulePath).href);
-	await runQualityFromCfg(configPath, args);
+	await runQualityFromCfg(cfgPath, args);
 } finally {
 	rmSync(tmpDir, { recursive: true, force: true });
 }

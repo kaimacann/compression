@@ -1,11 +1,13 @@
 /**
  * scripts/check-doc-params.mjs
+ * Checks C and C++ documentation parameter coverage.
  */
 
 /*//////////////////////////////////////////////////
 IMPORTS
 //////////////////////////////////////////////////*/
 
+// API
 import { readFile, readdir } from 'node:fs/promises';
 import { relative, resolve } from 'node:path';
 const S_REGEX = /\s/;

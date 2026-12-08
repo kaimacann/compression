@@ -1,11 +1,13 @@
 /**
  * config/eslint.config.mjs
+ * ESLint settings for repository scripts and C sources.
  */
 
 /*//////////////////////////////////////////////////
 IMPORTS
 //////////////////////////////////////////////////*/
 
+// API
 import js from '@eslint/js';
 import globals from 'globals';
 

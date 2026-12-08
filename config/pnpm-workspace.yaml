@@ -3,3 +3,7 @@ allowBuilds:
   sharp: true
 lockfileDir: config
 virtualStoreDir: ../node_modules/.pnpm
+overrides:
+  '@terra-symposium/docs': 0.6.3
+  '@terra-symposium/docs>@terra-symposium/boundaries': 0.2.3
+  '@terra-symposium/docs>@terra-symposium/styling': 0.2.0
