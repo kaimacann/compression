@@ -34,7 +34,7 @@
 	"devDependencies": {
 		"@changesets/cli": "^3.0.3",
 		"@eslint/js": "^10.0.1",
-		"@terra-symposium/docs": "latest",
+		"@terra-symposium/docs": "0.6.10",
 		"@terra-symposium/hygiene": "3.0.2",
 		"@terra-symposium/skills": "latest",
 		"eslint": "^10.13.0",
