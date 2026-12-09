@@ -29,7 +29,8 @@
 		"format": "prettier --write README.md 'docs/**/*.{md,mdx}' '!docs/assessment/assignment/brief.mdx'",
 		"skills:prepare": "terra-skills prepare",
 		"skills:check": "terra-skills check",
-		"prepare": "husky"
+		"prepare": "husky",
+		"terra:update-latest": "pnpm update --latest --recursive '@terra-symposium/*'"
 	},
 	"devDependencies": {
 		"@changesets/cli": "^3.0.3",
