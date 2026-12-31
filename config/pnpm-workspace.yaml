@@ -1,7 +1,8 @@
 allowBuilds:
   esbuild: true
   sharp: true
-lockfileDir: .
 overrides:
   '@terra-symposium/docs>@terra-symposium/boundaries': 0.3.1
   '@terra-symposium/docs>@terra-symposium/styling': 0.4.0
+patchedDependencies:
+  '@terra-symposium/docs@0.6.10': patches/docs-0.6.10.patch

@@ -1,0 +1,69 @@
+---
+title: Processing flow diagram
+description: Trace the byte-frame, encryption, restoration and separate media paths.
+---
+
+The command line supports byte archival, restoration, inspection, search and media processing. The interactive menu instead offers file processing, archive restoration and exit. Sign in using a disposable local coursework account for operations other than `--help`.
+
+## Archive and restore a byte stream
+
+The diagram separates the plaintext frame codec from the educational fixed-key XOR transformation performed by the command-line wrapper.
+
+<Nodes
+	direction='TB'
+	height={900}
+	nodeSep={38}
+	rankSep={40}
+	nodes={[
+		{ id: 'start', type: 'origin', data: { title: 'Signed-in CLI or menu' } },
+		{ id: 'operation', type: 'decision', data: { title: 'Archive or restore?' } },
+		{ id: 'count', type: 'process', data: { title: 'Count bytes; build Huffman tree' } },
+		{ id: 'choose', type: 'decision', data: { title: 'Smaller complete frame?' } },
+		{ id: 'raw', type: 'data', data: { title: 'Raw TCMP header + bytes' } },
+		{ id: 'huffman', type: 'data', data: { title: 'Huffman header + counts + bits' } },
+		{ id: 'encrypt', type: 'process', data: { title: 'XOR the written archive in place' } },
+		{ id: 'cipher', type: 'terminator', data: { title: 'Encrypted CLI archive' } },
+		{ id: 'decrypt', type: 'process', data: { title: 'Temporarily reverse XOR in place' } },
+		{ id: 'validate', type: 'process', data: { title: 'Validate frame and restore bytes' } },
+		{ id: 'output', type: 'data', data: { title: 'New output if decode succeeds' } },
+		{ id: 'reencrypt', type: 'process', data: { title: 'Attempt to re-encrypt archive' } },
+		{ id: 'status', type: 'terminator', data: { title: 'Report decode and transform status' } },
+	]}
+	edges={[
+		{ id: 'e1', source: 'start', target: 'operation' },
+		{ id: 'e2', source: 'operation', target: 'count', label: 'compress' },
+		{ id: 'e3', source: 'count', target: 'choose' },
+		{ id: 'e4', source: 'choose', target: 'raw', label: 'No' },
+		{ id: 'e5', source: 'choose', target: 'huffman', label: 'Yes' },
+		{ id: 'e6', source: 'raw', target: 'encrypt' },
+		{ id: 'e7', source: 'huffman', target: 'encrypt' },
+		{ id: 'e8', source: 'encrypt', target: 'cipher' },
+		{ id: 'e9', source: 'operation', target: 'decrypt', label: 'decompress' },
+		{ id: 'e10', source: 'decrypt', target: 'validate' },
+		{ id: 'e11', source: 'validate', target: 'output', label: 'Success' },
+		{ id: 'e12', source: 'validate', target: 'reencrypt', label: 'Decode fails' },
+		{ id: 'e13', source: 'output', target: 'reencrypt' },
+		{ id: 'e14', source: 'reencrypt', target: 'status' },
+	]}
+/>
+
+Raw framing preserves the source bytes directly; Huffman framing adds a frequency table and encoded bit payload when the complete frame is smaller. The CLI performs XOR on the complete written frame. If initial encryption fails, it attempts to remove the unencrypted archive.
+
+If initial decryption fails, restoration stops before decoding. Otherwise it reverses the transformation before decoding, and attempts to re-encrypt the input after successful or failed decoding.
+
+:::warning[Keep an independent archive copy]
+
+The archive transform is in-place and non-atomic. An interrupted or failed transform can leave the input changed. The fixed-key XOR stream and plaintext local credential file are coursework demonstrations, not production security.
+
+:::
+
+## Other command-line paths
+
+| Operation                 | Processing path                                               | Output                                              |
+| ------------------------- | ------------------------------------------------------------- | --------------------------------------------------- |
+| `inspect`                 | Count and merge-sort byte frequencies.                        | File size and top ten byte frequencies.             |
+| `search`                  | Search literal bytes with Knuth–Morris–Pratt.                 | Match offsets and count.                            |
+| `process --mode lossless` | Detect and validate supported PNG/JPEG/PDF signatures.        | Unchanged media copy.                               |
+| `process --mode vector`   | Decode and trace images; rebuild supported PDF image streams. | SVG output or valid selected PDF plus SVG sidecars. |
+
+These paths do not use the `TCMP` encryption flow. Vectorization is lossy; the archive restoration command cannot reverse it. See [File handling](/compression/guide/file-handling/) for the frame details and [Reference and troubleshooting](/compression/guide/reference/) for exact command syntax.

@@ -7,13 +7,15 @@ description: TCMP framing, PNG/JPEG/PDF processing, output safeguards, and suppo
 
 The program has two paths. `compress` and `decompress` treat input as bytes and use the private `TCMP` container. `process` identifies PNG, JPEG, and PDF by signature, decodes supported raster images, and can create vector outputs. Extensions do not select formats.
 
-Compression reads the input once to count byte frequencies and again to write the selected frame. Huffman coding builds a deterministic binary tree from those counts and emits each symbol's prefix code. When the Huffman frame would not be smaller than a raw frame, the container stores the original bytes instead.
+The byte-archive codec reads the original input once to count byte frequencies and again to write the selected frame. Huffman coding builds a deterministic binary tree from those counts and emits each symbol's prefix code. When the Huffman frame would not be smaller than a raw frame, the container stores the original bytes instead.
 
-Decompression validates the container header, reconstructs the tree from the stored frequency table, and restores exactly the declared number of bytes. It checks decoded frequencies, padding bits, checksum, and end of file before reporting success. Media processing reads the complete source and commits outputs only after candidates validate.
+The raw codec validates the decrypted container header, reconstructs the Huffman tree when needed, and restores exactly the declared number of bytes. It checks decoded frequencies, padding bits, checksum, and end of file before reporting success.
+
+Media processing reads the complete source and commits outputs only after candidates validate.
 
 ## TCMP v1 container
 
-`TCMP` is the repository's own versioned container. It is not a published or interoperable archive standard.
+`TCMP` is the repository's own versioned plaintext frame, not a published or interoperable archive standard. The CLI transforms the complete frame with the fixed-key XOR stream after archiving. The following header describes the decrypted frame, not the bytes visible in an encrypted `.tcmp` file.
 
 | Field         | Raw frame                                                      | Huffman frame                                                               |
 | ------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------- |
@@ -35,9 +37,13 @@ The decoder validates an FNV-1a 64 checksum of the original bytes. It can detect
 
 ## File safety and resource use
 
-The source is opened in binary read mode and is never modified. The program refuses to create an output if the destination already exists; use a new path or pass `--force` to `process` when replacement is intentional. Archive output uses C11 exclusive-create mode; media outputs are staged and validated before commit.
+On compression and media processing, the original source is opened for reading. CLI archive restoration is different: it temporarily transforms the encrypted archive in place, then attempts to restore the encrypted source even if payload decoding fails.
 
-Input and output are streamed through a fixed-size buffer, with a 256-entry frequency table and bounded Huffman tree. The program does not load the complete file into memory. Compression requires a seekable input because it scans the file twice. On a detected write or decode failure, the program removes the incomplete output and reports if removal fails.
+The program refuses to create an output if the destination already exists; use a new path or pass `--force` to `process` when replacement is intentional. Archive output uses C11 exclusive-create mode; media outputs are staged and validated before commit.
+
+The byte-archive codec streams input and output through a fixed-size buffer, with a 256-entry frequency table and bounded Huffman tree. It does not load the entire source into memory. Compression requires a seekable input because it scans the file twice.
+
+Media processing instead loads the complete source into a bounded in-memory buffer before decoding. On a detected archive write or decode failure, the codec removes the incomplete output and reports if removal fails.
 
 Byte archiving preserves all source bytes but does not preserve format metadata as separate fields. Media vectorization rewrites supported image content and may be lossy. Search scans literal bytes; it does not decompress a `TCMP` container or search document semantics.
 
@@ -49,6 +55,10 @@ Byte archiving preserves all source bytes but does not preserve format metadata 
 
 ## Security and implementation boundary
 
-The executable requires a local login before running its menu or commands. Ordinary-file `TCMP` archives are encrypted after archiving and decrypted before restoration; the encrypted archive is restored afterward. Media processing outputs bypass this archive encryption flow. This is coursework code: `.login` stores plaintext credentials, and the fixed-key XOR stream cipher is not secure encryption. Do not use it to protect sensitive data.
+The executable requires a local login before running its menu or commands other than `--help`. Ordinary-file `TCMP` archives are encrypted after archiving and temporarily decrypted for restoration. The CLI attempts to re-encrypt the archive after decoding, and reports failure if that cannot complete.
+
+A failed or interrupted transform may leave the source changed. Keep an independent copy of any archive you intend to restore.
+
+Media processing outputs bypass this archive encryption flow. This is coursework code: `.login` stores plaintext credentials, and the fixed-key XOR stream cipher is not secure encryption. Do not use it to protect sensitive data.
 
 The authored business and technical specifications describe proposals that require further scope and dependency decisions. This CLI does not implement the proposed storage services or hosted API.

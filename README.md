@@ -4,8 +4,8 @@ This repository combines assessment material with a practical guide to the C com
 
 ## Overview
 
-- Encrypt and compress ordinary files into lossless `TCMP` archives.
-- Restore and decompress supported `TCMP` archives.
+- Encode ordinary bytes as `TCMP` frames, then apply coursework XOR.
+- Restore encrypted CLI archives to their original bytes.
 - Preserve or vectorize PNG, JPEG, and PDF files.
 - Vectorization is lossy and tuned for simple, low-detail, single-ink sketches. Keep the original when fidelity matters.
 
@@ -20,13 +20,13 @@ pnpm install --frozen-lockfile
 make run
 ```
 
-`make run` builds `dist/bin/compression-demo`, then asks you to create or enter a local account before opening the menu. Command-line operations also require sign-in. Choose the menu's exit option or press `Ctrl+C` to stop.
+`make run` builds `dist/bin/compression-demo`, then asks you to create or enter a local account before opening the menu. Command-line operations other than `--help` also require the local demo account. Choose the menu's exit option or press `Ctrl+C` to stop.
 
 ## Usage
 
-Ordinary files become lossless `TCMP` archives, which are encrypted. The restore option decrypts an archive for decompression while leaving the archive encrypted. `decompress` accepts only `TCMP` archives.
+Ordinary files become lossless `TCMP` frames, then the CLI applies its educational XOR transform. Restoration temporarily decrypts the archive in place, validates the frame, restores bytes and attempts to re-encrypt the source. A failed or interrupted transform may leave the archive changed; keep a disposable copy.
 
-PNG, JPEG, and PDF inputs support unchanged output or Terra sketch vector output. These media paths do not use `TCMP` encryption. PDF mode attempts to rebuild a smaller PDF and exports SVG sidecars; image inputs produce SVG. Leave the output path blank to create a sibling file. Unchanged media keeps its extension; vectorized images use `.svg`, PDFs use `.pdf`, and byte archives use `.tcmp`.
+PNG, JPEG, and PDF inputs support unchanged output or Terra sketch vector output. These media paths do not use `TCMP` encryption. PDF mode attempts to rebuild a smaller PDF and exports SVG sidecars; image inputs produce SVG. In the interactive menu, leave the output path blank to create a sibling `-compressed` file; CLI operations require explicit output paths. Unchanged media keeps its extension; vectorized images use `.svg`, PDFs use `.pdf`, and byte archives use `.tcmp`.
 
 ## Makefile walkthrough
 
@@ -65,6 +65,7 @@ The site runs on port `3010`. The compression program itself runs in the termina
 | `pnpm run hygiene`        | Run the configured Terra Hygiene checks directly.                                                |
 | `pnpm run build`          | Build the C program and the static Docs site under `dist/docs`.                                  |
 | `pnpm run test`           | Check the native-tool wrapper and run the C archive, codec, vector, and media regression suites. |
+| `pnpm run test:docs`      | Build and exercise the real Docs preview across Terra’s six viewports.                           |
 | `pnpm run verify`         | Run full Quality, build, and test commands.                                                      |
 | `pnpm run format`         | Format the README and editable Docs Markdown; the verbatim assessment brief is excluded.         |
 | `pnpm run format:c`       | Run `make format-c`.                                                                             |
@@ -73,7 +74,7 @@ The site runs on port `3010`. The compression program itself runs in the termina
 | `pnpm run skills:prepare` | Prepare discovery files for repository-authored skills.                                          |
 | `pnpm run skills:check`   | Check that generated skill discovery files match their sources.                                  |
 
-Install `clang-format` only when using the C formatting commands.
+Install `clang-format` only when using the C formatting commands. Run the Docs browser commands from the repository root, where `package.json` links to `config/package.json`. Once dependencies are installed, install the Playwright Chromium browser once with `pnpm exec playwright install chromium` and run `pnpm run test:docs`. The Docs test report is saved under `tests/results/docs-report`.
 
 ## Repository structure
 
@@ -91,7 +92,7 @@ The C program is a coursework project. Its login stores plaintext credentials an
 
 ## Contributing
 
-Open a pull request against `development` and review the results of [`repository-check.yml`](.github/workflows/repository-check.yml) before merging. Keep unrelated changes out of the pull request.
+Follow the approved contribution and release process for the current `main` branch. Review the applicable [`repository-check.yml`](.github/workflows/repository-check.yml) checks before merging a pull request; keep unrelated changes separate.
 
 ## License
 

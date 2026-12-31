@@ -3,7 +3,7 @@ title: Build and formats
 description: Build targets, output formats, and project limitations.
 ---
 
-Assessment material and a practical guide to the C compression repository. Canvas remains authoritative for assessment requirements, dates, and marking decisions.
+Build the C executable, choose the right output format for your input, and run the project checks. Use the [assessment tree](/assessment/) for assignment requirements; Canvas remains authoritative for dates and marking decisions.
 
 ## Get started
 
@@ -14,11 +14,25 @@ pnpm install --frozen-lockfile
 make run
 ```
 
-The first command installs the locked Docs dependencies. `make run` builds `compression-demo`, then asks you to create or enter a local account before opening the menu. Command-line operations also require sign-in. Ordinary files are archived as lossless `TCMP` data and the resulting archive is encrypted; the restore option decrypts it for decompression and leaves the archive encrypted. PNG, JPEG, and PDF media processing offers unchanged or Terra sketch vector output; these media outputs do not use the `TCMP` encryption flow. Vector mode is intentionally aggressive: its two-colour default targets simple, low-detail, single-ink sketches, can discard important detail, and is not general-purpose image compression. Keep the original when fidelity matters. PDF mode rebuilds a smaller PDF when possible and exports SVG sidecars; image inputs produce SVG. Leave the output blank to use a sibling name: unchanged media keeps its extension, vectorized images use `.svg`, PDFs keep `.pdf`, and byte archives use `.tcmp`. `decompress` restores only `TCMP` archives; SVG vectorization is lossy and cannot be reversed. To stop the menu, choose its exit option; `Ctrl+C` also stops it.
+The first command installs the locked Docs dependencies. `make run` builds `compression-demo`, then asks you to create or enter a local demo account before opening the menu. The `--help` command is available without login; other command-line operations also require sign-in.
+
+| Input or action       | Result                                                                                                                                        |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ordinary file         | The byte archive uses a lossless raw or Huffman `TCMP` v1 frame, then the CLI applies the coursework XOR transform.                           |
+| Restore archive       | The CLI temporarily decrypts the archive in place, validates and restores the payload, then attempts to re-encrypt it. Use a disposable copy. |
+| PNG/JPEG/PDF lossless | Preserve the supported input unchanged. Media output does not use the archive encryption flow.                                                |
+| PNG/JPEG vector       | Decode and trace raster pixels to SVG. It is lossy, not a reversible byte archive.                                                            |
+| PDF vector            | Export SVG sidecars and retain a valid rebuilt PDF only when smaller; unsupported content remains preserved and reported.                     |
+
+Vector mode defaults to two colours and one-pixel contour tolerance. This aggressive setting targets simple, low-detail, single-ink sketches; keep the original whenever image fidelity matters.
+
+In the interactive menu a blank output path uses a sibling `-compressed` name. Unchanged media retains its extension, vectorized images use `.svg`, PDFs use `.pdf`, and archived bytes use `.tcmp`. Supply output paths explicitly in command-line commands. The restore operation does not reverse lossy media vectorization. Choose exit or press `Ctrl+C` to stop the menu.
 
 ## Makefile walkthrough
 
-The Makefile builds one executable from `src/c/main`, `src/c/compression`, `src/c/encryption`, and `src/c/login`. `SOURCES` lists its C translation units; `HEADERS` lists headers whose changes must trigger a rebuild. `$(CC)` is the compiler, `$(CPPFLAGS)` supplies preprocessor options, `$(CFLAGS)` selects C11 and warning flags, and `$(LDLIBS)` links the math library. Override them on the command line when needed, for example `make CC=clang` or `make CFLAGS='-std=c11 -Wall -Wextra -pedantic -g -O0'`.
+The Makefile builds one executable from `src/c/main`, `src/c/compression`, `src/c/encryption`, and `src/c/login`. `SOURCES` lists its C translation units; `HEADERS` lists headers whose changes must trigger a rebuild.
+
+`$(CC)` is the compiler, `$(CPPFLAGS)` supplies preprocessor options, `$(CFLAGS)` selects C11 and warning flags, and `$(LDLIBS)` links the math library. Override them on the command line when needed, for example `make CC=clang` or `make CFLAGS='-std=c11 -Wall -Wextra -pedantic -g -O0'`.
 
 | Command                 | Purpose                                                                                    |
 | ----------------------- | ------------------------------------------------------------------------------------------ |
@@ -41,6 +55,7 @@ The Makefile builds one executable from `src/c/main`, `src/c/compression`, `src/
 | `pnpm run quality`        | Safely fix and check changed files, including C documentation parameters.    |
 | `pnpm run quality:all`    | Safely fix and check the complete configured source scope.                   |
 | `pnpm run test`           | Run native C and launcher regression tests.                                  |
+| `pnpm run test:docs`      | Build and exercise the actual Docs browser suite across six widths.          |
 | `pnpm run verify`         | Run full Quality, build, and tests.                                          |
 | `pnpm run format:c`       | Run `make format-c`.                                                         |
 | `pnpm run format:c:check` | Run `make format-c-check`.                                                   |
@@ -48,8 +63,10 @@ The Makefile builds one executable from `src/c/main`, `src/c/compression`, `src/
 
 ## Project material
 
-- [Assessment](/assessment/): assignment information and separately labelled business and technical specifications.
-- [Compression guide](/compression/): installation, command-line use, file handling, and reference material.
+| Document                           | Purpose                                               |
+| ---------------------------------- | ----------------------------------------------------- |
+| [Assessment](/assessment/)         | Assignment and separate business/technical proposals. |
+| [Compression guide](/compression/) | Installation, examples, file handling and reference.  |
 
 The C program is a coursework project. Its login stores plaintext credentials and its fixed-key XOR stream cipher is educational only; neither provides production security. Vector mode is lossy, and `TCMP` is not a standard archive format.
 

@@ -1,0 +1,240 @@
+diff --git a/site/src/components/DocsSiteSearch.tsx b/site/src/components/DocsSiteSearch.tsx
+--- a/site/src/components/DocsSiteSearch.tsx
++++ b/site/src/components/DocsSiteSearch.tsx
+@@ -12,7 +12,7 @@
+
+ // COMPONENTS
+ import * as HygieneRegex from '../../../src/lib/regex.mjs';
+-import { CmdDialog, CmdEmpty, CmdGroup, CmdInput, CmdItem, CmdList } from '@terra-symposium/styling/ui';
++import { CmdDialog, CmdEmpty, CmdGroup, CmdInput, CmdItem, CmdList, DialogDescription, DialogTitle } from '@terra-symposium/styling/ui';
+
+ /*//////////////////////////////////////////////////
+ TYPES
+@@ -92,10 +92,12 @@
+       };
+       window.addEventListener('docs:open-search', onOpenSearch);
+       document.addEventListener('keydown', onKeyDown);
++      document.documentElement.dataset.docsSearchReady = 'true';
+       return (
+         // @terra-test-source docs.site.search.listener-cleanup
+         () => {
+           window.removeEventListener('docs:open-search', onOpenSearch);
++          delete document.documentElement.dataset.docsSearchReady;
+           document.removeEventListener('keydown', onKeyDown);
+         }
+       );
+@@ -191,9 +193,10 @@
+       }
+       size="lg"
+       className="max-w-2xl"
+-      aria-label="Search documentation"
+     >
+-      <CmdInput value={query} onValueChange={setQuery} placeholder="Search documentation…" />
++      <DialogTitle className="sr-only">Search documentation</DialogTitle>
++      <DialogDescription className="sr-only">Search page titles and content.</DialogDescription>
++      <CmdInput autoFocus value={query} onValueChange={setQuery} placeholder="Search documentation…" />
+       <CmdList className="max-h-[min(60vh,32rem)] p-2">
+         {failed ? <CmdEmpty>Search is unavailable right now.</CmdEmpty> : null}
+         {!loaded && !failed ? <CmdEmpty>Loading search…</CmdEmpty> : null}
+@@ -205,7 +208,7 @@
+               ({ document: d, excerpt: e }) => (
+                 <CmdItem
+                   key={d.href}
+-                  value={`${d.title} ${d.description} ${d.text}`}
++                  value={`${query} ${d.href}`}
+                   onSelect={
+                     // @terra-test-source docs.site.search.navigate
+                     () => {
+diff --git a/site/src/components/RepositoryMdxComponents.tsx b/site/src/components/RepositoryMdxComponents.tsx
+--- a/site/src/components/RepositoryMdxComponents.tsx
++++ b/site/src/components/RepositoryMdxComponents.tsx
+@@ -8,7 +8,7 @@
+ //////////////////////////////////////////////////*/
+
+ // COMPONENTS
+-import { DocsRichBlock, CodeBlock, NodesBlock } from '../../../dist/lib/components/docs/blocks/index.js';
++import { DocsRichBlock, CodeBlock } from '../../../dist/lib/components/docs/blocks/index.js';
+
+ // TYPES
+ import type { ComponentType, ReactNode } from 'react';
+@@ -118,19 +118,11 @@
+  *
+  * @return Docs node block renderer.
+  */
+-function Nodes({ nodes, edges, ...props }: MdxProps) {
+-  return (
+-    <NodesBlock
+-      block={
+-        {
+-          _type: 'nodes',
+-          nodes: asJson(nodes),
+-          edges: asJson(edges),
+-          ...props,
+-        } as never
+-      }
+-    />
+-  );
++function Nodes({ nodes, edges, height, ...props }: MdxProps) {
++  const block = { _type: 'nodes', nodes: asJson(nodes), edges: asJson(edges), height, ...props };
++  const resolvedHeight = Number(height);
++  // The repository MDX slot is static HTML. React Flow needs a browser root to calculate its layout.
++  return <div data-docs-node-block={JSON.stringify(block)} className="w-full" style={{ height: Number.isFinite(resolvedHeight) ? resolvedHeight : 384 }} />;
+ }
+
+ // hygiene-ignore single-use -- Register the code renderer under the MDX tag name in the exported component map.
+diff --git a/site/src/scripts/static-code-blocks.ts b/site/src/scripts/static-code-blocks.ts
+--- a/site/src/scripts/static-code-blocks.ts
++++ b/site/src/scripts/static-code-blocks.ts
+@@ -1,8 +1,20 @@
+ /**
+  * site/src/scripts/static-code-blocks.ts
+- * Static enhancement for authored code blocks.
++ * Static enhancement for authored code blocks and client-rendered diagrams.
+  */
+
++/*//////////////////////////////////////////////////
++IMPORTS
++//////////////////////////////////////////////////*/
++
++// COMPONENTS
++import { createElement } from 'react';
++import { createRoot } from 'react-dom/client';
++import { NodesBlock } from '../../../dist/lib/components/docs/blocks/index.js';
++
++// TYPES
++import type { DocsBlock } from '../../../dist/lib/lib/types.js';
++
+ /**
+  * Enhances authored Markdown fences with the copy controls used by Docs code blocks.
+  *
+@@ -59,6 +71,27 @@
+ }
+
+ /**
++ * Mounts repository-authored diagrams in the browser, where React Flow can measure its canvas.
++ *
++ * @param root Document subtree containing authored diagrams.
++ */
++export function enhanceStaticNodes(root: ParentNode = document): void {
++  for (const mount of root.querySelectorAll<HTMLElement>('[data-docs-node-block]:not([data-docs-node-mounted])')) {
++    try {
++      const block = JSON.parse(mount.dataset.docsNodeBlock ?? '') as DocsBlock<'nodes'>;
++      if (!block || block._type !== 'nodes') throw new Error('Invalid diagram block');
++      mount.dataset.docsNodeMounted = 'true';
++      createRoot(mount).render(createElement(NodesBlock, { block }));
++    } catch (err) {
++      console.error('[Docs] Diagram data could not be loaded.', err);
++      mount.dataset.docsNodeMounted = 'error';
++      mount.setAttribute('role', 'alert');
++      mount.textContent = 'Diagram data could not be loaded.';
++    }
++  }
++}
++
++/**
+  * Activates an authored Markdown tab and its associated panel without a React island.
+  *
+  * @param trigger - Tab selected by the reader.
+@@ -117,9 +150,13 @@
+ );
+
+ enhanceStaticCodeBlocks();
++enhanceStaticNodes();
+ new MutationObserver(
+   // @terra-test-source docs.site.static-code.observe
+-  () => enhanceStaticCodeBlocks(),
++  () => {
++    enhanceStaticCodeBlocks();
++    enhanceStaticNodes();
++  },
+ ).observe(document.body, {
+   childList: true,
+   subtree: true,
+diff --git a/dist/lib/components/workspace/static.js b/dist/lib/components/workspace/static.js
+--- a/dist/lib/components/workspace/static.js
++++ b/dist/lib/components/workspace/static.js
+@@ -215,15 +215,17 @@
+  * @param renderContent Host-rendered page content that replaces Markdown rendering.
+  * @param children Host-rendered page content supplied as a React child.
+  * @param staticContent Whether the host supplies content that is ready to display.
++ * @param allowLocalAuthoring Explicit host permission to edit a local preview and download the resulting Markdown.
+  * @param quiz Optional quiz workflow configuration supplied by the static host.
+  *
+- * @return The Docs workspace configured for read-only navigation and page viewing.
++ * @return The Docs workspace configured for read-only navigation by default, or explicitly authorised local download-only authoring.
+  */
+ // Static workspace entry point
+-export function DocsStaticWorkspace({ title, homeHref = '/', description: desc, pageTitle, pageDescription: pageDesc, hue, nodes = [], trees, sections: sects, currentPath: currPath, rootPath = '/', markdown: md = '', sourceMarkdown: srcMd, sourcePath: srcPath, content, blockGuidanceEntries, attachments: attchs = [], updatedAt, renderContent, children, staticContent = false, quiz, authoredQuiz, }) {
++export function DocsStaticWorkspace({ title, homeHref = '/', description: desc, pageTitle, pageDescription: pageDesc, hue, nodes = [], trees, sections: sects, currentPath: currPath, rootPath = '/', markdown: md = '', sourceMarkdown: srcMd, sourcePath: srcPath, content, blockGuidanceEntries, attachments: attchs = [], updatedAt, renderContent, children, staticContent = false, allowLocalAuthoring = false, quiz, authoredQuiz, }) {
++    const localAuthoring = allowLocalAuthoring === true;
+     const [edited, setEdited] = useState(null);
+     const themeScope = useRef(null);
+-    useEffect(() => setEdited(null), [currPath, srcMd, md]);
++    useEffect(() => setEdited(null), [currPath, srcMd, md, localAuthoring]);
+     const origSrc = srcMd ?? md;
+     const srcBody = splitMdSrc(edited?.markdown ?? origSrc).body;
+     const workspaceSects = trees ? trees.map(({ branches, ...tree }) => ({ ...tree, groups: branches })) : (sects ?? sectsFromNav(nodes));
+@@ -301,8 +303,8 @@
+                         origName: l.id ?? `${groupKey}/${slug(l.title)}`,
+                         path: l.path ?? storageKey(l.href),
+                         url: l.href,
+-                        permission: 'read',
+                         ...l,
++                        permission: 'read',
+                     })),
+                 };
+             }),
+@@ -336,7 +338,7 @@
+         navigationMode: 'document',
+         capabilities: {
+             read: true,
+-            write: true,
++            write: localAuthoring,
+             navigationWrite: false,
+             reorder: false,
+             attachments: false,
+@@ -408,6 +410,8 @@
+          * @return Read data for supported operations or an error for unsupported operations.
+          */
+         async invoke(op, input) {
++            if (op.startsWith('write.') && !localAuthoring)
++                return { error: new Error('This Docs instance is read-only.') };
+             let data;
+             if (op === 'read.doc.list') {
+                 const req = input;
+@@ -495,6 +499,6 @@
+             return { data: data };
+         },
+     };
+-    return (_jsx("div", { ref: themeScope, className: DOCS_LAYOUT_CLASSES.pageTheme, style: docsHueStyle(pageHue ?? null), suppressHydrationWarning: true, children: _jsx(ErrBoundary, { name: "Docs workspace", resetKey: currPath, onError: (e, c) => console.error(`[${c.name}]`, e, c.componentStack), fallback: (e) => (_jsxs("section", { "aria-labelledby": "docs-workspace-error-title", className: "mx-auto my-12 max-w-2xl rounded-xl border border-primary-7 bg-primary-2 p-6 text-primary-12", role: "alert", children: [_jsx("h1", { className: "mb-2 mt-0 text-xl font-semibold", id: "docs-workspace-error-title", children: "Documentation unavailable" }), _jsx("p", { className: "mb-4", children: "The Docs workspace could not render this page." }), _jsx("pre", { className: "mb-4 overflow-auto whitespace-pre-wrap break-words rounded-md bg-primary-3 p-3 text-sm", children: e.message }), _jsx(Button, { onClick: () => window.location.reload(), variant: "primary-tonal", children: "Reload page" })] })), children: _jsx(DocsWorkspace, { host: host, tree: tree, pathname: currPath, permission: "write", path: a?.leaf.path ?? docPath, title: edited?.title ?? initialTitle, ...(effectivePageDesc ? { description: effectivePageDesc } : {}), ...((a?.leaf.updatedAt ?? updatedAt) ? { updatedAt: a?.leaf.updatedAt ?? updatedAt } : {}), source: srcBody, content: docContent, staticContent: staticContent, ...(quiz ? { quiz } : {}), ...(authoredQuiz ? { authoredQuiz } : {}), ...(readyContent !== undefined ? { renderContent: readyContent } : {}) }) }) }));
++    return (_jsx("div", { ref: themeScope, className: DOCS_LAYOUT_CLASSES.pageTheme, style: docsHueStyle(pageHue ?? null), suppressHydrationWarning: true, children: _jsx(ErrBoundary, { name: "Docs workspace", resetKey: currPath, onError: (e, c) => console.error(`[${c.name}]`, e, c.componentStack), fallback: (e) => (_jsxs("section", { "aria-labelledby": "docs-workspace-error-title", className: "mx-auto my-12 max-w-2xl rounded-xl border border-primary-7 bg-primary-2 p-6 text-primary-12", role: "alert", children: [_jsx("h1", { className: "mb-2 mt-0 text-xl font-semibold", id: "docs-workspace-error-title", children: "Documentation unavailable" }), _jsx("p", { className: "mb-4", children: "The Docs workspace could not render this page." }), _jsx("pre", { className: "mb-4 overflow-auto whitespace-pre-wrap break-words rounded-md bg-primary-3 p-3 text-sm", children: e.message }), _jsx(Button, { onClick: () => window.location.reload(), variant: "primary-tonal", children: "Reload page" })] })), children: _jsx(DocsWorkspace, { host: host, tree: tree, pathname: currPath, permission: localAuthoring ? 'write' : 'read', path: a?.leaf.path ?? docPath, title: edited?.title ?? initialTitle, ...(effectivePageDesc ? { description: effectivePageDesc } : {}), ...((a?.leaf.updatedAt ?? updatedAt) ? { updatedAt: a?.leaf.updatedAt ?? updatedAt } : {}), source: srcBody, content: docContent, staticContent: staticContent, ...(quiz ? { quiz } : {}), ...(authoredQuiz ? { authoredQuiz } : {}), ...(readyContent !== undefined ? { renderContent: readyContent } : {}) }) }) }));
+ }
+ //# sourceMappingURL=static.js.map
+\ No newline at end of file
+diff --git a/dist/lib/components/workspace/static.d.ts b/dist/lib/components/workspace/static.d.ts
+--- a/dist/lib/components/workspace/static.d.ts
++++ b/dist/lib/components/workspace/static.d.ts
+@@ -28,12 +28,13 @@
+  * @param updatedAt Fallback update timestamp when the selected leaf has none.
+  * @param renderContent Host-rendered page content that replaces Markdown rendering.
+  * @param children Host-rendered page content supplied as a React child.
++ * @param allowLocalAuthoring Enable local Markdown editing and downloads only when explicitly true.
+  * @param staticContent Whether the host supplies content that is ready to display.
+  * @param quiz Optional quiz workflow configuration supplied by the static host.
+  *
+- * @return The Docs workspace configured for read-only navigation and page viewing.
++ * @return The Docs workspace configured for read-only navigation by default, or explicitly authorised local download-only authoring.
+  */
+-export declare function DocsStaticWorkspace({ title, homeHref, description: desc, pageTitle, pageDescription: pageDesc, hue, nodes, trees, sections: sects, currentPath: currPath, rootPath, markdown: md, sourceMarkdown: srcMd, sourcePath: srcPath, content, blockGuidanceEntries, attachments: attchs, updatedAt, renderContent, children, staticContent, quiz, authoredQuiz, }: {
++export declare function DocsStaticWorkspace({ title, homeHref, description: desc, pageTitle, pageDescription: pageDesc, hue, nodes, trees, sections: sects, currentPath: currPath, rootPath, markdown: md, sourceMarkdown: srcMd, sourcePath: srcPath, content, blockGuidanceEntries, attachments: attchs, updatedAt, renderContent, children, allowLocalAuthoring, staticContent, quiz, authoredQuiz, }: {
+     title: string;
+     homeHref?: string;
+     description?: string;
+@@ -65,6 +66,7 @@
+     updatedAt?: string;
+     renderContent?: ReactNode;
+     children?: ReactNode;
++    allowLocalAuthoring?: boolean;
+     staticContent?: boolean;
+     /**
+      * Optional ephemeral quiz flow backed by the static host's server endpoint.
